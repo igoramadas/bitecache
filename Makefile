@@ -1,46 +1,25 @@
-COVERALLS :=./node_modules/coveralls/bin/coveralls.js
-MOCHA:= ./node_modules/.bin/mocha
-MOCHAEXEC:= ./node_modules/.bin/_mocha
-ISTANBUL:= ./node_modules/.bin/nyc
-TYPEDOC:= ./node_modules/.bin/typedoc
-TSC:= ./node_modules/.bin/tsc
+# MAKE BITECACHE
+
+all: clean update build
 
 build:
-	$(TSC)
-
-test:
-	$(TSC)
-	@NODE_ENV=test $(MOCHA) --trace-warnings --exit -u tdd -R spec
-
-test-cover:
-	$(TSC)
-	echo TRAVIS_JOB_ID $(TRAVIS_JOB_ID)
-	@NODE_ENV=test $(ISTANBUL) $(MOCHAEXEC) --exit --report lcovonly -R spec && \
-	cat ./coverage/lcov.info | $(COVERALLS) || true
-
-cover:
-	$(TSC)
-	@NODE_ENV=test $(ISTANBUL) $(MOCHAEXEC) --exit -R spec ./test/*.js
-
-docs:
-	$(TYPEDOC)
-	cp CNAME docs/
-	cp .nojekyll docs/
-
-build:
-	$(TSC)
+	npm run build
 
 clean:
-	rm -rf ./lib
-	rm -rf ./node_modules
-	rm -f package-lock.json
+	npm run clean
 
-update:
-	-ncu -u --target minor
-	-npm install
-	$(TSC)
-
-publish:
+publish: build
 	npm publish
 
-.PHONY: docs test
+test:
+	npm test
+
+update:
+	-ncu -u -x chai,chalk
+	-ncu -u --target minor
+	-rm -rf ./node_modules
+	-rm -f package-lock.json
+	npm install
+	npm run build
+
+.PHONY: all build clean publish test update
